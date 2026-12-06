@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passant Hesham · Computational Photonics</title>
+<meta name="description" content="Passant Hesham: simulation engineer in computational photonics. FEM, FDM and eigenmode solvers, GPU acceleration and inverse design for integrated photonics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --text: #1b1d22;
+    --muted: #5d636e;
+    --line: #e4e1da;
+    --accent: #2b5fd9;
+    --accent-soft: #e8eefc;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --surface: #161920;
+      --text: #e8e9ec;
+      --muted: #9aa1ad;
+      --line: #262a33;
+      --accent: #7aa2ff;
+      --accent-soft: #1b2440;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.65 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 1rem; top: 1rem; background: var(--surface); padding: .5rem 1rem; z-index: 10; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* nav */
+  header.top {
+    position: sticky; top: 0; z-index: 5;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { font-weight: 600; color: var(--text); letter-spacing: -.01em; }
+  nav ul { list-style: none; display: flex; gap: 1.6rem; margin: 0; padding: 0; }
+  nav a { color: var(--muted); font-size: .95rem; }
+  nav a:hover { color: var(--text); text-decoration: none; }
+  .menu-btn { display: none; background: none; border: 1px solid var(--line); color: var(--text); border-radius: 6px; padding: .3rem .7rem; font: inherit; font-size: .9rem; cursor: pointer; }
+  @media (max-width: 760px) {
+    .menu-btn { display: block; }
+    nav ul { display: none; position: absolute; top: 60px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--bg); border-bottom: 1px solid var(--line); padding: .5rem 1.5rem 1rem; }
+    nav ul.open { display: flex; }
+    nav li { padding: .45rem 0; }
+  }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3rem; align-items: center; padding: 5rem 0 4rem; }
+  .hero h1 { font-size: clamp(2.3rem, 5vw, 3.4rem); line-height: 1.1; letter-spacing: -.03em; margin: 0 0 1rem; }
+  .hero .role { font-family: var(--mono); font-size: .85rem; color: var(--accent); margin-bottom: 1rem; letter-spacing: .02em; }
+  .hero p.lead { font-size: 1.15rem; color: var(--muted); margin: 0 0 1.8rem; max-width: 34ch; }
+  .btns { display: flex; gap: .8rem; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: .65rem 1.2rem; border-radius: 8px; font-weight: 500; font-size: .95rem; border: 1px solid var(--line); color: var(--text); background: var(--surface); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn:hover { text-decoration: none; filter: brightness(1.05); }
+  figure.demo { margin: 0; }
+  .demo canvas { width: 100%; aspect-ratio: 4 / 3; display: block; border-radius: 12px; border: 1px solid var(--line); cursor: crosshair; background: #0b0d12; }
+  .demo figcaption { font-family: var(--mono); font-size: .75rem; color: var(--muted); margin-top: .6rem; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding-top: 3rem; } }
+
+  /* sections */
+  section { padding: 4rem 0; border-top: 1px solid var(--line); }
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  h2 { font-size: 1.7rem; letter-spacing: -.02em; margin: 0; }
+  .sec-head p { color: var(--muted); margin: .4rem 0 0; max-width: 60ch; }
+  .kicker { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+
+  /* cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.2rem; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 1.4rem; display: flex; flex-direction: column; }
+  .card .fig { font-family: var(--mono); font-size: .72rem; color: var(--muted); margin-bottom: .5rem; }
+  .card h3 { font-size: 1.08rem; margin: 0 0 .5rem; letter-spacing: -.01em; }
+  .card p { color: var(--muted); margin: 0 0 1rem; font-size: .95rem; }
+  .tags { font-family: var(--mono); font-size: .72rem; color: var(--muted); margin-top: auto; }
+  .card svg { width: 100%; height: 110px; margin-bottom: 1rem; border-radius: 8px; background: var(--accent-soft); }
+
+  /* lists */
+  ol.pubs { list-style: none; padding: 0; margin: 0; counter-reset: p; }
+  ol.pubs li { counter-increment: p; display: grid; grid-template-columns: 4.5rem 1fr; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+  ol.pubs li:last-child { border-bottom: 0; }
+  .year { font-family: var(--mono); font-size: .85rem; color: var(--muted); padding-top: .15rem; }
+  .pub-title { font-weight: 600; }
+  .venue { color: var(--muted); font-size: .93rem; }
+  .doi { font-family: var(--mono); font-size: .8rem; }
+
+  .code-list { display: grid; gap: 0; }
+  .pkg { display: grid; grid-template-columns: 1fr auto; gap: .3rem 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+  .pkg:last-child { border-bottom: 0; }
+  .pkg h3 { margin: 0; font-size: 1.05rem; font-family: var(--mono); font-weight: 500; }
+  .pkg .lang { font-family: var(--mono); font-size: .75rem; color: var(--muted); align-self: center; }
+  .pkg p { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .95rem; }
+  .pkg .url { grid-column: 1 / -1; font-family: var(--mono); font-size: .8rem; }
+
+  /* about */
+  .about { display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; }
+  @media (max-width: 860px) { .about { grid-template-columns: 1fr; } }
+  .timeline { list-style: none; padding: 0; margin: 0 0 2rem; }
+  .timeline li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+  .timeline .when { font-family: var(--mono); font-size: .8rem; color: var(--muted); padding-top: .15rem; }
+  .timeline .what { font-weight: 600; }
+  .timeline .where { color: var(--muted); font-size: .93rem; }
+  h3.sub { font-size: .8rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 .6rem; font-weight: 500; }
+  .skills dl { margin: 0; }
+  .skills dt { font-weight: 600; font-size: .95rem; margin-top: 1rem; }
+  .skills dd { margin: .2rem 0 0; color: var(--muted); font-size: .93rem; }
+
+  /* cta + footer */
+  .cta { text-align: center; padding: 5rem 0; }
+  .cta h2 { font-size: 2rem; margin-bottom: .6rem; }
+  .cta p { color: var(--muted); margin: 0 auto 1.8rem; max-width: 52ch; }
+  .cta .btns { justify-content: center; }
+  footer { border-top: 1px solid var(--line); padding: 2.5rem 0 3rem; color: var(--muted); font-size: .88rem; }
+  footer .cols { display: flex; gap: 4rem; flex-wrap: wrap; margin-bottom: 2rem; }
+  footer h4 { margin: 0 0 .6rem; font-size: .75rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; font-weight: 500; }
+  footer ul { list-style: none; padding: 0; margin: 0; }
+  footer li { margin: .25rem 0; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">Passant Hesham</a>
+    <nav aria-label="Main">
+      <button class="menu-btn" aria-expanded="false" aria-controls="nav-list">Menu</button>
+      <ul id="nav-list">
+        <li><a href="#research">Research</a></li>
+        <li><a href="#publications">Publications</a></li>
+        <li><a href="#code">Code</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+
+    <div class="hero">
+      <div>
+        <div class="role">Computational Photonics · Simulation Engineer</div>
+        <h1>Passant Hesham</h1>
+        <p class="lead">I write numerical solvers for Maxwell's equations and use them to design integrated photonic devices.</p>
+        <div class="btns">
+          <a class="btn primary" href="#research">Research</a>
+          <a class="btn" href="#contact">Get in touch</a>
+        </div>
+      </div>
+      <figure class="demo">
+        <canvas id="field" width="640" height="480" aria-label="Animated electric field of a point source radiating near a silicon waveguide"></canvas>
+        <figcaption><span>E<sub>z</sub> · point source near a Si strip waveguide</span><span>Click the field to move the source</span></figcaption>
+      </figure>
+    </div>
+
+  </div>
+
+  <section id="research">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Research</h2>
+          <p>I work on integrated photonic sensors and spectrometers in silicon and silicon nitride, from the solver up to the device design.</p>
+        </div>
+        <a href="#publications">All publications →</a>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <svg viewBox="0 0 300 110" aria-hidden="true">
+            <rect x="40" y="35" width="90" height="40" rx="3" fill="var(--accent)" opacity=".85"/>
+            <rect x="170" y="35" width="90" height="40" rx="3" fill="var(--accent)" opacity=".85"/>
+            <ellipse cx="150" cy="55" rx="34" ry="26" fill="var(--accent)" opacity=".25"/>
+            <rect x="130" y="35" width="40" height="40" fill="var(--accent)" opacity=".35"/>
+          </svg>
+          <div class="fig">Fig. 1</div>
+          <h3>Slot-waveguide gas and bio sensors</h3>
+          <p>Multi-slot and coupled-slot waveguides that push the optical field into a low-index gap, where it is most sensitive to gases and biomolecules.</p>
+          <div class="tags">Si · Si₃N₄ · polymer slot · sensitivity</div>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 300 110" aria-hidden="true">
+            <rect x="20" y="48" width="260" height="14" fill="var(--accent)" opacity=".3"/>
+            <g fill="var(--accent)" opacity=".85">
+              <rect x="40" y="44" width="8" height="22"/><rect x="62" y="44" width="8" height="22"/><rect x="84" y="44" width="8" height="22"/>
+              <rect x="106" y="44" width="8" height="22"/><rect x="128" y="44" width="8" height="22"/><rect x="150" y="44" width="8" height="22"/>
+              <rect x="172" y="44" width="8" height="22"/><rect x="194" y="44" width="8" height="22"/><rect x="216" y="44" width="8" height="22"/>
+              <rect x="238" y="44" width="8" height="22"/>
+            </g>
+          </svg>
+          <div class="fig">Fig. 2</div>
+          <h3>Waveguide Bragg gratings</h3>
+          <p>On-chip Bragg gratings with polymer slots, where a gas-induced index change shows up as a shift of the reflection band.</p>
+          <div class="tags">Bragg grating · coupled modes · spectral shift</div>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 300 110" aria-hidden="true">
+            <path d="M20 85 C 60 85, 70 25, 100 25 S 140 85, 170 70 S 220 30, 280 40" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+            <g fill="var(--accent)" opacity=".5">
+              <circle cx="40" cy="80" r="3"/><circle cx="80" cy="45" r="3"/><circle cx="120" cy="60" r="3"/>
+              <circle cx="160" cy="74" r="3"/><circle cx="200" cy="44" r="3"/><circle cx="250" cy="38" r="3"/>
+            </g>
+          </svg>
+          <div class="fig">Fig. 3</div>
+          <h3>Machine learning for photonic design</h3>
+          <p>Convolutional neural networks that reconstruct spectra and speed up the design of on-chip spectrometers and sensors.</p>
+          <div class="tags">CNN · ResNet · spectral reconstruction</div>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 300 110" aria-hidden="true">
+            <g stroke="var(--accent)" stroke-width="1" fill="none" opacity=".7">
+              <path d="M20 20 L80 20 L50 60 Z M80 20 L140 20 L110 60 Z M50 60 L110 60 L80 100 Z M80 20 L110 60 L50 60 Z M140 20 L200 20 L170 60 Z M110 60 L170 60 L140 100 Z M140 20 L170 60 L110 60 Z M200 20 L260 20 L230 60 Z M170 60 L230 60 L200 100 Z M200 20 L230 60 L170 60 Z M230 60 L280 60 L260 100 Z"/>
+            </g>
+            <path d="M50 60 L110 60 L170 60 L230 60" stroke="var(--accent)" stroke-width="3"/>
+          </svg>
+          <div class="fig">Fig. 4</div>
+          <h3>Mode solvers: FEM, FDM and EME</h3>
+          <p>Full-vectorial finite-element and finite-difference mode solvers, and eigenmode expansion for propagation, checked against analytical benchmarks.</p>
+          <div class="tags">Nédélec elements · PML · eigenmodes</div>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 300 110" aria-hidden="true">
+            <g fill="var(--accent)">
+              <rect x="30" y="20" width="12" height="12" opacity=".9"/><rect x="42" y="32" width="12" height="12" opacity=".4"/>
+              <rect x="54" y="20" width="12" height="12" opacity=".7"/><rect x="66" y="44" width="12" height="12" opacity=".9"/>
+              <rect x="78" y="32" width="12" height="12" opacity=".3"/><rect x="90" y="56" width="12" height="12" opacity=".8"/>
+              <rect x="102" y="44" width="12" height="12" opacity=".5"/><rect x="114" y="68" width="12" height="12" opacity=".9"/>
+            </g>
+            <path d="M150 55 L180 55" stroke="var(--muted)" stroke-width="2" marker-end="url(#a)"/>
+            <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="var(--muted)"/></marker></defs>
+            <path d="M200 80 C 220 20, 250 20, 270 80" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+          </svg>
+          <div class="fig">Fig. 5</div>
+          <h3>Inverse design and adjoint sensitivity</h3>
+          <p>Adjoint methods that give the gradient of device performance with respect to every design parameter, for optimization beyond intuition.</p>
+          <div class="tags">adjoint · gradient optimization · inverse design</div>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 300 110" aria-hidden="true">
+            <g fill="var(--accent)">
+              <rect x="30" y="70" width="22" height="25" opacity=".5"/><rect x="62" y="55" width="22" height="40" opacity=".6"/>
+              <rect x="94" y="40" width="22" height="55" opacity=".7"/><rect x="126" y="28" width="22" height="67" opacity=".8"/>
+              <rect x="158" y="18" width="22" height="77" opacity=".9"/>
+            </g>
+            <text x="200" y="62" font-family="JetBrains Mono, monospace" font-size="16" fill="var(--accent)">GPU</text>
+          </svg>
+          <div class="fig">Fig. 6</div>
+          <h3>High-performance simulation</h3>
+          <p>Custom CUDA kernels for mesh generation and sparse eigensolvers, called from MATLAB and Python, to make large parameter sweeps practical.</p>
+          <div class="tags">CUDA · MATLAB MEX · sparse eigensolvers</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="publications">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Publications</h2>
+          <p>Peer-reviewed work on integrated photonic sensors, spectrometers and machine learning for photonics.</p>
+        </div>
+        <span class="kicker">4 peer-reviewed</span>
+      </div>
+      <ol class="pubs">
+        <li>
+          <span class="year">2026</span>
+          <div>
+            <div class="pub-title">AI-enhanced multislot optical gas sensors</div>
+            <div class="venue">Proceedings of SPIE</div>
+            <a class="doi" href="https://doi.org/10.1117/12.3082952">doi:10.1117/12.3082952</a>
+          </div>
+        </li>
+        <li>
+          <span class="year">2025</span>
+          <div>
+            <div class="pub-title">Silicon nitride based biosensor using an array of coupled multi-slot waveguide structures</div>
+            <div class="venue">Journal of Optics</div>
+            <a class="doi" href="https://doi.org/10.1088/2040-8986/ae074d">doi:10.1088/2040-8986/ae074d</a>
+          </div>
+        </li>
+        <li>
+          <span class="year">2025</span>
+          <div>
+            <div class="pub-title">On-chip silicon waveguide Bragg grating based polymer slot for gas sensing</div>
+            <div class="venue">Photonics 12(6), 608</div>
+            <a class="doi" href="https://doi.org/10.3390/photonics12060608">doi:10.3390/photonics12060608</a>
+          </div>
+        </li>
+        <li>
+          <span class="year">2025</span>
+          <div>
+            <div class="pub-title">Machine learning-based photonic integrated spectrometer</div>
+            <div class="venue">Proceedings of SPIE</div>
+            <a class="doi" href="https://doi.org/10.1117/12.3043612">doi:10.1117/12.3043612</a>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="code">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2>Code</h2>
+          <p>Open-source solvers and tools for photonics simulation, plus machine-learning projects.</p>
+        </div>
+        <a href="https://github.com/passanthesham-sudo">All repositories →</a>
+      </div>
+      <div class="code-list">
+        <div class="pkg">
+          <h3><a href="https://github.com/passanthesham-sudo/full-vectorial-fem">full-vectorial-fem</a></h3>
+          <span class="lang">MATLAB</span>
+          <p>Full-vectorial FEM solver for guided modes of optical fibers, using Nédélec edge elements and cylindrical PML boundary conditions.</p>
+          <a class="url" href="https://github.com/passanthesham-sudo/full-vectorial-fem">github.com/passanthesham-sudo/full-vectorial-fem</a>
+        </div>
+        <div class="pkg">
+          <h3><a href="https://github.com/HelgeGehring/femwell">femwell</a> <span class="kicker">contributor</span></h3>
+          <span class="lang">Python</span>
+          <p>Open-source FEM mode solver for photonic waveguides. I found and fixed a factor-of-2 error in the perturbation-theory effective-index sensitivity, confirmed it with a finite-difference convergence study, and added a regression test and a documentation example (PR #243).</p>
+          <a class="url" href="https://github.com/HelgeGehring/femwell">github.com/HelgeGehring/femwell</a>
+        </div>
+        <div class="pkg">
+          <h3><a href="https://github.com/passanthesham-sudo/nlp-lab1">nlp-lab1</a></h3>
+          <span class="lang">Python</span>
+          <p>End-to-end NLP system: a sentiment classifier and a BM25 search engine, with MLflow experiment tracking, DVC data versioning and a Dockerized FastAPI service.</p>
+          <a class="url" href="https://github.com/passanthesham-sudo/nlp-lab1">github.com/passanthesham-sudo/nlp-lab1</a>
+        </div>
+        <div class="pkg">
+          <h3><a href="https://github.com/passanthesham-sudo/MLOps">MLOps</a></h3>
+          <span class="lang">Python</span>
+          <p>MLOps labs: experiment tracking, data versioning and reproducible machine-learning pipelines.</p>
+          <a class="url" href="https://github.com/passanthesham-sudo/MLOps">github.com/passanthesham-sudo/MLOps</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-head"><h2>About</h2></div>
+      <div class="about">
+        <div>
+          <p>I'm an M.Sc. Physics student at the American University in Cairo (GPA 3.9/4.0), where I'm also a research and teaching assistant. My work is in integrated and silicon photonics: I build and validate numerical solvers for Maxwell's equations, accelerate them on GPUs, and use adjoint-based inverse design and machine learning to design photonic components.</p>
+          <p>I care about getting the numbers right. Every solver I write is checked against analytical solutions or an independent finite-difference reference, and that habit is what led me to find and fix an error in the open-source femwell library.</p>
+          <p>I'm looking for a simulation or solver-development role in photonics, and I'm open to relocation.</p>
+
+          <h3 class="sub" style="margin-top:2rem">Positions</h3>
+          <ul class="timeline">
+            <li><span class="when">2022 – now</span><div><div class="what">Research Assistant</div><div class="where">American University in Cairo · FEM/FDM solvers, inverse design and CNNs for integrated photonics</div></div></li>
+            <li><span class="when">2023 – now</span><div><div class="what">Teaching Assistant</div><div class="where">American University in Cairo · Physics labs, quizzes and exams</div></div></li>
+          </ul>
+
+          <h3 class="sub">Education</h3>
+          <ul class="timeline">
+            <li><span class="when">2025 – 2026</span><div><div class="what">Professional Diploma (9 months)</div><div class="where">Information Technology Institute (ITI), Smart Village, Egypt</div></div></li>
+            <li><span class="when">2023 – now</span><div><div class="what">M.Sc. Physics</div><div class="where">American University in Cairo · GPA 3.9/4.0</div></div></li>
+            <li><span class="when">2017 – 2021</span><div><div class="what">B.Sc. Physics</div><div class="where">Ain Shams University, Cairo</div></div></li>
+          </ul>
+        </div>
+
+        <div class="skills">
+          <h3 class="sub">Skills</h3>
+          <dl>
+            <dt>Numerical methods</dt>
+            <dd>FEM, FDM, eigenmode expansion, mode solving, adjoint sensitivity, inverse design, optimization</dd>
+            <dt>High-performance computing</dt>
+            <dd>CUDA kernels, sparse eigensolvers, MATLAB MEX/GPU, scattering-matrix cascades</dd>
+            <dt>Photonics tools</dt>
+            <dd>Lumerical, Meep (FDTD), gdsfactory, femwell</dd>
+            <dt>Programming</dt>
+            <dd>Python, MATLAB, C++, CUDA, Java, Bash, SQL</dd>
+            <dt>Machine learning</dt>
+            <dd>TensorFlow, Keras, scikit-learn, CNNs, RNN/LSTM/GRU, LLMs and RAG</dd>
+            <dt>Engineering</dt>
+            <dd>Git, pytest, Docker, MLflow, DVC, Linux</dd>
+            <dt>Languages</dt>
+            <dd>Arabic (native), English (fluent)</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="cta">
+    <div class="wrap">
+      <h2>Have a photonics simulation problem?</h2>
+      <p>I'm happy to talk about solvers, integrated photonic devices, research collaborations or job opportunities.</p>
+      <div class="btns">
+        <a class="btn primary" href="mailto:passant.hesham@aucegypt.edu">Email me</a>
+        <a class="btn" href="https://www.linkedin.com/in/passanthesham-24325021a">LinkedIn</a>
+        <a class="btn" href="https://github.com/passanthesham-sudo">GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h4>Site</h4>
+        <ul>
+          <li><a href="#research">Research</a></li>
+          <li><a href="#publications">Publications</a></li>
+          <li><a href="#code">Code</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Elsewhere</h4>
+        <ul>
+          <li><a href="mailto:passant.hesham@aucegypt.edu">passant.hesham@aucegypt.edu</a></li>
+          <li><a href="https://github.com/passanthesham-sudo">GitHub · passanthesham-sudo</a></li>
+          <li><a href="https://www.linkedin.com/in/passanthesham-24325021a">LinkedIn</a></li>
+        </ul>
+      </div>
+    </div>
+    <div>© <span id="yr">2026</span> Passant Hesham. The field in the header is computed live in your browser.</div>
+  </div>
+</footer>
+
+<script>
+  // mobile menu
+  const btn = document.querySelector('.menu-btn');
+  const list = document.getElementById('nav-list');
+  btn.addEventListener('click', () => {
+    const open = list.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open);
+    btn.textContent = open ? 'Close' : 'Menu';
+  });
+  list.addEventListener('click', e => { if (e.target.tagName === 'A') { list.classList.remove('open'); btn.textContent = 'Menu'; btn.setAttribute('aria-expanded', false); } });
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // Live field: 2D scalar wave (FDTD, Ez TM mode) with a Si strip waveguide and absorbing borders.
+  (function () {
+    const cv = document.getElementById('field');
+    const ctx = cv.getContext('2d');
+    const NX = 160, NY = 120;
+    const ez = new Float32Array(NX * NY), hx = new Float32Array(NX * NY), hy = new Float32Array(NX * NY);
+    const eps = new Float32Array(NX * NY), damp = new Float32Array(NX * NY);
+    const wgY0 = 54, wgY1 = 66;           // waveguide core rows
+    const nSi = 3.48, nClad = 1.44;
+    const PML = 14;
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const k = j * NX + i;
+      const inCore = j >= wgY0 && j < wgY1 && i > 18;
+      eps[k] = (inCore ? nSi * nSi : nClad * nClad);
+      const d = Math.max(0, PML - i, PML - j, i - (NX - 1 - PML), j - (NY - 1 - PML)) / PML;
+      damp[k] = 1 - 0.35 * d * d;
+    }
+    let src = { i: 30, j: 60 };
+    const img = ctx.createImageData(NX, NY);
+    const off = document.createElement('canvas'); off.width = NX; off.height = NY;
+    const octx = off.getContext('2d');
+    const S = 0.5;                          // Courant number
+    const omega = 2 * Math.PI / 60;          // source period in steps (~9 cells per wavelength in Si)
+    let t = 0;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function step() {
+      for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) {
+        const k = j * NX + i;
+        hx[k] = damp[k] * (hx[k] - S * (ez[k + NX] - ez[k]));
+        hy[k] = damp[k] * (hy[k] + S * (ez[k + 1] - ez[k]));
+      }
+      for (let j = 1; j < NY; j++) for (let i = 1; i < NX; i++) {
+        const k = j * NX + i;
+        ez[k] = damp[k] * (ez[k] + (S / eps[k]) * ((hy[k] - hy[k - 1]) - (hx[k] - hx[k - NX])));
+      }
+      const ramp = Math.min(1, t / 60);
+      ez[src.j * NX + src.i] += 1.5 * ramp * Math.sin(omega * t);
+      t++;
+    }
+
+    function draw() {
+      const d = img.data;
+      for (let k = 0; k < NX * NY; k++) {
+        let v = Math.max(-1, Math.min(1, ez[k] * 2.0));
+        const core = eps[k] > 4;
+        let r, g, b;
+        if (v >= 0) { r = 12 + 243 * v; g = 14 + 120 * v; b = 22 + 40 * v; }
+        else { v = -v; r = 12 + 30 * v; g = 14 + 110 * v; b = 22 + 233 * v; }
+        if (core) { r += 26; g += 26; b += 30; }
+        const p = k * 4; d[p] = r; d[p + 1] = g; d[p + 2] = b; d[p + 3] = 255;
+      }
+      octx.putImageData(img, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(off, 0, 0, cv.width, cv.height);
+      // waveguide outline + source marker
+      const sx = cv.width / NX, sy = cv.height / NY;
+      ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
+      ctx.strokeRect(19 * sx, wgY0 * sy, (NX - 19) * sx + 2, (wgY1 - wgY0) * sy);
+      ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = '12px JetBrains Mono, monospace';
+      ctx.fillText('Si  n = 3.48', 24 * sx, wgY0 * sy - 6);
+      ctx.fillText('SiO₂  n = 1.44', 24 * sx, 20 * sy);
+      ctx.beginPath(); ctx.arc((src.i + .5) * sx, (src.j + .5) * sy, 5, 0, 2 * Math.PI);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    }
+
+    function loop() { for (let n = 0; n < 4; n++) step(); draw(); requestAnimationFrame(loop); }
+
+    cv.addEventListener('click', e => {
+      const r = cv.getBoundingClientRect();
+      const i = Math.floor((e.clientX - r.left) / r.width * NX);
+      const j = Math.floor((e.clientY - r.top) / r.height * NY);
+      src = { i: Math.min(NX - PML - 2, Math.max(PML + 2, i)), j: Math.min(NY - PML - 2, Math.max(PML + 2, j)) };
+      ez.fill(0); hx.fill(0); hy.fill(0); t = 0;
+      for (let n = 0; n < 360; n++) step();   // warm-up so the field is developed on first paint
+    if (reduce) { draw(); }
+    });
+
+    for (let n = 0; n < 360; n++) step();   // warm-up so the field is developed on first paint
+    if (reduce) { draw(); }
+    else loop();
+  })();
+</script>
+</body>
+</html>
